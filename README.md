@@ -23,6 +23,9 @@ Confirmed by direct inspection, not just toggling a menu — on one webOS 5.6.2 
 - Five bundled apps permanently gone, including some that silently got
   auto-restored by `applicationManager` itself
 - LG's diagnostics uploader (`rdxd`) stopped, persistently
+- LG's ACR binary (`/usr/sbin/acr2`) replaced by a do-nothing stub on every boot
+- An optional router-level layer (OpenWrt) so the TV can't resolve LG domains or
+  sidestep your DNS
 - **Not included:** ads inside streaming apps (YouTube etc.), or LG's Ad
   Overlay system apps — both are outside what root access reaches here
 
@@ -70,7 +73,7 @@ Confirmed by direct inspection, not just toggling a menu — on one webOS 5.6.2 
 9. **Check everything, every time** — see the warning above. This is the step
    that actually matters.
 
-## Two things that bit us
+## Things that bit us
 
 - **Apps that come back.** Some bundled apps get silently re-installed by
   `com.webos.applicationManager` itself on every boot — unrelated to root,
@@ -86,10 +89,30 @@ Confirmed by direct inspection, not just toggling a menu — on one webOS 5.6.2 
   own backing file truncates the source mid-read — we silently lost the
   `localhost` entries this way. Back the original up once, rebuild from that
   backup every time, never from the live file. See `scripts/80-block-lg-ads`.
+- **`rdxd` is not ACR.** It's the remote-diagnostics uploader. The ACR binary is
+  `acr2`. It has no service file of its own, so it's launched indirectly, and it
+  only showed up briefly in `ps` after the TV woke from standby — a one-time audit
+  right after boot missed it. Check `ps | grep -i acr` after a wake too.
+- **Standby is not a reboot.** The boot scripts only run on a real restart. Check
+  `uptime`, and restart over SSH (`reboot`) or by pulling power to test them.
+
+## Router layer and honest limits
+
+A hosts file only covers the domains listed. For a firmer block, do it on the
+router too: `scripts/router-block-openwrt.sh` (NXDOMAIN for LG domains, force the
+TV's DNS through the router, reject DNS-over-TLS, static lease).
+
+This can't prove "nothing ever phones home". After a reboot, the TV still held
+connections from the Netflix app and the web app engine to ordinary CDNs, none
+from an LG ad/ACR process (traced socket-to-process). The only airtight option is
+cutting the TV off from the internet, which defeats streaming. Also change the
+default root password (`alpine`) once you're done.
 
 ## Files
 
 - `scripts/70-stop-telemetry` — stops LG's `rdxd` diagnostics uploader, persistently
+- `scripts/72-disable-acr2` — stubs out the ACR binary via bind mount, persistently
+- `scripts/router-block-openwrt.sh` — router-side DNS/firewall layer (OpenWrt)
 - `scripts/75-remove-lg-apps` — blocks reappearing bundled apps via early tmpfs mount
 - `scripts/80-block-lg-ads` + `lg-ads-blocklist.txt` — 203-domain hosts block, sourced
   from [furkan-bayrak/lg-tv-blocklist](https://github.com/furkan-bayrak/lg-tv-blocklist)

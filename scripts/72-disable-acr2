@@ -1,0 +1,22 @@
+#!/bin/sh
+# Neutralizes LG's ACR binary /usr/sbin/acr2. It has no systemd unit of its own
+# (nothing in /lib/systemd/system names it), so it is launched indirectly and
+# showed up briefly after the TV woke from standby. Rather than hunt the
+# launcher, bind-mount a do-nothing stub over the binary on every boot.
+#
+# Install as root:
+#
+#   printf '#!/bin/sh\nexit 0\n' > /var/lib/webosbrew/acr2-stub.sh
+#   chmod 755 /var/lib/webosbrew/acr2-stub.sh
+#   cp 72-disable-acr2 /var/lib/webosbrew/init.d/72-disable-acr2
+#   chmod 755 /var/lib/webosbrew/init.d/72-disable-acr2
+#   sh /var/lib/webosbrew/init.d/72-disable-acr2     # apply now, no reboot needed
+#
+# Verify: `mount | grep acr2` shows the bind mount, `cat /usr/sbin/acr2` prints
+# the stub, and `ps | grep acr` shows nothing. Confirm again after a REAL reboot
+# (uptime restarts) -- standby is not a reboot.
+#
+# To undo: rm the init.d script, then `umount /usr/sbin/acr2` (or reboot).
+killall acr2 2>/dev/null
+mount | grep -q ' /usr/sbin/acr2 ' || mount --bind /var/lib/webosbrew/acr2-stub.sh /usr/sbin/acr2
+exit 0
