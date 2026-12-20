@@ -1,4 +1,11 @@
-# LG webOS Privacy Debloat Notes
+# LG webOS TV Privacy Debloat: disable ACR, telemetry and ads (root guide)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![webOS 5.6](https://img.shields.io/badge/webOS-5.6.2-red)
+![Shell](https://img.shields.io/badge/scripts-sh-green)
+
+**How to stop an LG smart TV from tracking you.** A real, tested walkthrough for rooting an LG webOS TV with Homebrew Channel, turning off Live Plus (ACR) and telemetry, removing bundled apps, blocking 203 LG ad and tracking domains, and adding an optional OpenWrt router-level block. Includes the boot scripts and the mistakes that cost time.
+
 
 > [!CAUTION]
 > **This can brick your TV.** Rooting voids your warranty and can leave you stuck
@@ -121,6 +128,23 @@ default root password (`alpine`) once you're done.
   nothing's phoning home with actual evidence
 
 Each script's own header has the full install command and reasoning.
+
+## FAQ
+
+**How do I disable ACR (Automatic Content Recognition) on an LG TV?**
+Turn off Live Plus in the menus, then, with root, set it off through `luna-send` and stub out the `acr2` binary with `scripts/72-disable-acr2`.
+
+**How do I block LG ads and telemetry domains?**
+Use `scripts/80-block-lg-ads` (hosts-level, 203 domains) and optionally `scripts/router-block-openwrt.sh` for a DNS-level block on an OpenWrt router.
+
+**Can I remove LG bloatware apps permanently?**
+Yes, but the polite API only pretends to. Step 7 and `scripts/75-remove-lg-apps` show what works, including apps that `applicationManager` reinstalls on boot.
+
+**Will it work on my TV model or firmware?**
+Maybe. Check [cani.rootmy.tv](https://cani.rootmy.tv) first. It was tested on one webOS 5.6.2 TV only.
+
+**Can it brick my TV?**
+Yes. Read the warning at the top.
 
 ## Credit
 
